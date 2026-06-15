@@ -1,0 +1,9 @@
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+
+find_dependency(Qt5 COMPONENTS Widgets Network REQUIRED)
+
+include("${CMAKE_CURRENT_LIST_DIR}/singleton_appTargets.cmake")
+
+check_required_components(singleton_app)
