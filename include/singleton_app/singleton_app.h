@@ -8,16 +8,16 @@
 #include <QString>
 
 class SingletonAppPrivate;
-class SingletonApp : public QObject {
+class SingletonApp : public QApplication {
   Q_OBJECT
   Q_DECLARE_PRIVATE(SingletonApp);
  public:
   SingletonApp(const QString &appName, const QString &appVersion,
-               const QString &organizationName, int &argc, char **argv);
+               const QString &organizationName, const QString &organizationDomain,
+               int &argc, char **argv);
   ~SingletonApp();
   bool isRunning();
   void sendMessage(const QString &msg);
-  int run();
 
  signals:
   void newMessageReceived(const QString &msg);

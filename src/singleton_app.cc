@@ -8,20 +8,20 @@
 #include "singleton_app/singleton_app.h"
 
 class SingletonAppPrivate : public QObject {
+  Q_OBJECT
   Q_DECLARE_PUBLIC(SingletonApp)
  public:
   SingletonAppPrivate(SingletonApp *q,
                       const QString &appName,
                       const QString &appVersion,
                       const QString &organizationName,
+                      const QString &organizationDomain,
                       int &argc, char **argv)
       : QObject{ nullptr },
-        q_ptr{ q },
-        app{ argc, argv } {
+        q_ptr{ q } {
+    Q_ASSERT(appName != "" && organizationName != "");
+
     const QString SERVER_NAME = organizationName + "." + appName;
-    app.setApplicationName(appName);
-    app.setApplicationVersion(appVersion);
-    app.setOrganizationName(organizationName);
     client.setServerName(SERVER_NAME);
 
     client.connectToServer();
@@ -53,7 +53,6 @@ class SingletonAppPrivate : public QObject {
 
  public:
   SingletonApp *q_ptr;
-  QApplication app;
   QLocalServer server;
   QLocalSocket client;
 };
@@ -61,9 +60,16 @@ class SingletonAppPrivate : public QObject {
 SingletonApp::SingletonApp(const QString &appName,
                            const QString &appVersion,
                            const QString &organizationName,
-                           int &argc, char **argv) {
+                           const QString &organizationDomain,
+                           int &argc, char **argv)
+    : QApplication{ argc, argv } {
+  setApplicationName(appName);
+  setApplicationVersion(appVersion);
+  setOrganizationName(organizationName);
+  setOrganizationDomain(organizationDomain);
   d_ptr = new SingletonAppPrivate(this, appName, appVersion,
-                                  organizationName, argc, argv);
+                                  organizationName, organizationDomain,
+                                  argc, argv);
 }
 
 SingletonApp::~SingletonApp() {
@@ -81,7 +87,4 @@ void SingletonApp::sendMessage(const QString &msg) {
   d->client.flush();
 }
 
-int SingletonApp::run() {
-  Q_D(SingletonApp);
-  return d->app.exec();
-}
+#include "singleton_app.moc"
