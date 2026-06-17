@@ -84,7 +84,8 @@ bool SingletonApp::isRunning() {
 void SingletonApp::sendMessage(const QString &msg) {
   Q_D(SingletonApp);
   d->client.write(msg.toUtf8());
-  d->client.flush();
+  // d->client.flush();
+  d->client.waitForBytesWritten();
 }
 
 #include "singleton_app.moc"
