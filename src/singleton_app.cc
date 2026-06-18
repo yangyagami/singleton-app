@@ -33,7 +33,13 @@ class SingletonAppPrivate : public QObject {
     QObject::connect(&server, &QLocalServer::newConnection, this,
                      &SingletonAppPrivate::handleNewConnection);
     QLocalServer::removeServer(SERVER_NAME);
-    server.listen(SERVER_NAME);
+    if (!server.listen(SERVER_NAME)) {
+      if (QLocalServer::removeServer(SERVER_NAME)) {
+        server.listen(SERVER_NAME);
+      } else {
+        qFatal("Cannot listen local server: %s", qPrintable(SERVER_NAME));
+      }
+    }
   }
 
  public slots:
